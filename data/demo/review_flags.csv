@@ -1,0 +1,7 @@
+authority,period,quarter_start,question_number,question_text,row_label,col_label,value,previous_year_value,relative_change_pct,flag_type,explanation
+Northshire Council,Jan 25 - Mar 25,2025-01-01,Q100,Management of waste,Household recycling,Total tonnes,1540,990,0.56,Large year-on-year change,Same-quarter value changed by at least 50%; check definitions and source notes.
+Northshire Council,Jan 25 - Mar 25,2025-01-01,Q100,Management of waste,Residual waste,Total tonnes,1720,1800,0.04,Duplicate reporting key,More than one row shares this authority-period-question-row-column key.
+Riverside Borough,Oct 24 - Dec 24,2024-10-01,Q001,Authority data,Population of Authority,,NA,NA,NA,Missing numeric value,The source row has no value that can be parsed as a number.
+Moorland District,Jan 25 - Mar 25,2025-01-01,Q100,Management of waste,Food waste,Total tonnes,410,250,0.64,Large year-on-year change,Same-quarter value changed by at least 50%; check definitions and source notes.
+Moorland District,Jan 25 - Mar 25,2025-01-01,Q001,Authority data,Area in Hectares,,NA,NA,NA,Missing numeric value,The source row has no value that can be parsed as a number.
+Eastport Council,Apr 24 - Jun 24,2024-04-01,Q100,Management of waste,Garden waste,Total tonnes,830,620,0.34,Duplicate reporting key,More than one row shares this authority-period-question-row-column key.

@@ -1,0 +1,8 @@
+__pycache__/
+.Rhistory
+.RData
+.Rproj.user/
+.venv/
+venv/
+build/
+data/raw/

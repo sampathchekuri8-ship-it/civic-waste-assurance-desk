@@ -1,0 +1,70 @@
+name: Project check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/civic-waste-assurance-desk]
+
+permissions:
+  contents: read
+
+jobs:
+  run-through:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install Python packages
+        run: python -m pip install -r requirements.txt
+
+      - name: Build official-data outputs
+        continue-on-error: true
+        run: python scripts/build_dataset.py
+
+      - name: Install dashboard packages
+        shell: Rscript {0}
+        run: install.packages(c("shiny", "bslib", "DT", "plotly", "magrittr"), repos = "https://cloud.r-project.org")
+
+      - name: Parse dashboard
+        run: Rscript -e "invisible(parse(file = 'app/app.R'))"
+
+      - name: Launch dashboard smoke check
+        shell: pwsh
+        run: |
+          $scriptPath = Join-Path $env:RUNNER_TEMP "start_shiny.R"
+          Set-Content -LiteralPath $scriptPath -Value 'shiny::runApp("app", host="127.0.0.1", port=3838, launch.browser=FALSE)' -Encoding utf8
+          $app = Start-Process -FilePath "Rscript" -ArgumentList @($scriptPath) -PassThru -WindowStyle Hidden -RedirectStandardOutput "$env:RUNNER_TEMP\shiny.log" -RedirectStandardError "$env:RUNNER_TEMP\shiny.err"
+          try {
+            $ready = $false
+            for ($attempt = 0; $attempt -lt 30; $attempt++) {
+              if ($app.HasExited) {
+                Get-Content "$env:RUNNER_TEMP\shiny.err" -ErrorAction SilentlyContinue
+                throw "The Shiny app exited before it became ready."
+              }
+              try {
+                $response = Invoke-WebRequest -Uri "http://127.0.0.1:3838" -TimeoutSec 2
+                if ($response.StatusCode -eq 200) { $ready = $true; break }
+              } catch {}
+              Start-Sleep -Seconds 2
+            }
+            if (-not $ready) {
+              Get-Content "$env:RUNNER_TEMP\shiny.log" -ErrorAction SilentlyContinue
+              Get-Content "$env:RUNNER_TEMP\shiny.err" -ErrorAction SilentlyContinue
+              throw "The Shiny app did not respond within 60 seconds."
+            }
+          } finally {
+            if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+          }
