@@ -19,7 +19,9 @@ The Shiny app opens with clearly labelled synthetic demo data. From the reposito
 3. Install R packages once with R -e "install.packages(c('shiny','bslib','DT','plotly'))"
 4. Launch with R -e "shiny::runApp('app')"
 
-The pipeline downloads both annual CSVs from Defra's official data.gov.uk dataset and writes results to build/. Raw data and generated outputs are not committed.
+The pipeline downloads both annual CSVs from Defra's official data.gov.uk dataset and writes results to build/. If automatic download returns HTTP 403, download the two matching CSVs from the linked dataset, save them as `data/raw/waste_collection_england_2022_23.csv` and `data/raw/waste_collection_england_2023_24.csv`, then rerun the pipeline; existing raw files are reused. Raw data and generated outputs are not committed.
+
+The 2024/25 public raw files use a different schema, so this project's year-over-year checks use the comparable 2022/23 and 2023/24 questionnaire exports.
 
 ## Review checks
 
