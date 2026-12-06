@@ -32,7 +32,7 @@ Thresholds are illustrative, not official Defra rules. Confirm definitions, note
 ## Sources
 
 - Defra, [WasteDataFlow – Local Authority waste management](https://www.data.gov.uk/dataset/0e0c12d8-24f6-461f-b4bc-f6d6a5bf2de5/waste-data-flow), UK Open Government Licence.
-- Defra [annual results](https://www.gov.uk/government/statistics/local-authority-collected-waste-management-annual-results) and [2024/25 methods](https://www.gov.uk/government/statistics/local-authority-collected-waste-management-annual-results/local-authority-collected-waste-management-in-england-methodological-summary-202425).
+- Defra [annual results](https://www.gov.uk/government/statistics/local-authority-collected-waste-management-annual-results).
 
 ## Resume summary
 
