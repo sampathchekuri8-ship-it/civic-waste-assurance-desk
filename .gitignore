@@ -4,5 +4,8 @@ __pycache__/
 .Rproj.user/
 .venv/
 venv/
+.env
+.env.*
+!.env.example
 build/
 data/raw/
