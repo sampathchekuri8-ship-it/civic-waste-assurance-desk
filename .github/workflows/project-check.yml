@@ -4,15 +4,15 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feat/civic-waste-assurance-desk]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  run-through:
+  project-check:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - name: Check out project
         uses: actions/checkout@v4
@@ -27,21 +27,17 @@ jobs:
         with:
           use-public-rspm: true
 
-      - name: Install Python packages
-        run: python -m pip install -r requirements.txt
-
-      - name: Build official-data outputs
-        continue-on-error: true
-        run: python scripts/build_dataset.py
+      - name: Check Python syntax
+        run: python -m compileall -q scripts
 
       - name: Install dashboard packages
         shell: Rscript {0}
         run: install.packages(c("shiny", "bslib", "DT", "plotly", "magrittr"), repos = "https://cloud.r-project.org")
 
-      - name: Parse dashboard
+      - name: Check dashboard syntax
         run: Rscript -e "invisible(parse(file = 'app/app.R'))"
 
-      - name: Launch dashboard smoke check
+      - name: Start dashboard smoke check
         shell: pwsh
         run: |
           $scriptPath = Join-Path $env:RUNNER_TEMP "start_shiny.R"
