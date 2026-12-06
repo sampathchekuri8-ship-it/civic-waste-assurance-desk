@@ -2,6 +2,7 @@ library(shiny)
 library(bslib)
 library(DT)
 library(plotly)
+library(magrittr)
 
 summary_path <- "build/authority_summary.csv"
 flags_path <- "build/review_flags.csv"
