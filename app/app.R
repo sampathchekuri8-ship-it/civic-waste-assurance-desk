@@ -4,10 +4,15 @@ library(DT)
 library(plotly)
 library(magrittr)
 
-summary_path <- "build/authority_summary.csv"
-flags_path <- "build/review_flags.csv"
-demo_summary <- "data/demo/authority_summary.csv"
-demo_flags <- "data/demo/review_flags.csv"
+project_root <- if (file.exists(file.path(getwd(), "app", "app.R"))) {
+  getwd()
+} else {
+  normalizePath("..", mustWork = TRUE)
+}
+summary_path <- file.path(project_root, "build", "authority_summary.csv")
+flags_path <- file.path(project_root, "build", "review_flags.csv")
+demo_summary <- file.path(project_root, "data", "demo", "authority_summary.csv")
+demo_flags <- file.path(project_root, "data", "demo", "review_flags.csv")
 using_demo <- !file.exists(summary_path) || !file.exists(flags_path)
 
 summary_data <- read.csv(if (using_demo) demo_summary else summary_path,
