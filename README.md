@@ -1,41 +1,94 @@
 # Civic Waste Assurance Desk
 
-An audit-first portfolio project for England's local authority waste data. Python ingests and standardises official quarterly CSVs, DuckDB SQL defines completeness, duplicate-key, and same-quarter year-on-year review checks, and an R/Shiny dashboard makes the underlying rows explorable.
+An open-source, audit-first portfolio project for exploring England's local-authority waste data. It brings together Python, DuckDB SQL, and R/Shiny to help an analyst spot records that deserve a closer look.
 
-Unlike a league table, the app is designed to help an analyst decide where to look next. Flags are prompts for investigation, not findings of error or misconduct.
+This is deliberately not a council ranking. A flag is a question for review, not a conclusion about data quality, performance, or misconduct.
 
-## R, SQL, and Python
+## The idea
 
-- **Python** downloads and standardises Defra's 2022/23 and 2023/24 quarterly CSVs, handles the source preamble and numeric parsing, and runs the pipeline.
-- **SQL (DuckDB)** defines record-level checks, prior-year joins, authority summaries, and review flags in one readable query file.
-- **R / Shiny** presents summaries and lets a reviewer filter and inspect flagged observations.
+Quarterly public data can contain gaps, repeated reporting keys, or large changes from the same quarter in the previous year. The project turns those checks into a small, traceable workflow and a dashboard where a reviewer can inspect the underlying rows.
 
-## Start
+The current comparison uses Defra's 2022/23 and 2023/24 questionnaire exports because they are comparable in structure. The 50% year-on-year threshold is an illustrative screening choice, not an official Defra rule.
 
-The Shiny app opens with clearly labelled synthetic demo data. From the repository root:
+## How it works
 
-1. Install Python packages with pip install -r requirements.txt
-2. Build official-data outputs with python scripts/build_dataset.py
-3. Install R packages once with R -e "install.packages(c('shiny','bslib','DT','plotly'))"
-4. Launch with R -e "shiny::runApp('app')"
+```mermaid
+flowchart LR
+  A[Defra CSV files over HTTPS] --> B[Python and pandas]
+  B --> C[Standardised observations]
+  C --> D[DuckDB SQL checks]
+  D --> E[Summary and review CSVs]
+  E --> F[R Shiny dashboard]
+  G[Synthetic demo CSVs] --> F
+  H[Git push or pull request] --> I[GitHub Actions checks]
+```
 
-The pipeline downloads both annual CSVs from Defra's official data.gov.uk dataset and writes results to build/. If automatic download returns HTTP 403, download the two matching CSVs from the linked dataset, save them as `data/raw/waste_collection_england_2022_23.csv` and `data/raw/waste_collection_england_2023_24.csv`, then rerun the pipeline; existing raw files are reused. Raw data and generated outputs are not committed.
+- **Python** downloads or reuses the two source CSVs, handles their preamble and column names, converts numeric values, and starts the pipeline.
+- **SQL in DuckDB** makes the checks readable and repeatable: missing numeric values, duplicate reporting keys, and same-quarter year-on-year movements.
+- **R/Shiny** is the frontend. It displays summary cards/charts and lets the reviewer filter and inspect flagged records. It reads generated CSVs when available and otherwise uses clearly labelled synthetic demo data.
+- **GitHub Actions** is the CI pipeline. It runs on pushes and pull requests to `main`, checks Python/R syntax, and starts the app briefly on a GitHub-hosted runner.
 
-The 2024/25 public raw files use a different schema, so this project's year-over-year checks use the comparable 2022/23 and 2023/24 questionnaire exports.
+See [the architecture and file guide](docs/architecture.md) for the data flow and [the Git guide](docs/git-workflow.md) for push, pull, and pull-request terms.
 
-## Review checks
+## Run the demo
 
-- Missing numeric values
-- Duplicate authority-quarter-question-row-column reporting keys
-- Same-quarter year-on-year changes of at least 50%, using max(abs(previous value), 1) as the relative-change denominator
+Requirements: Python 3.12 or newer, R, and an internet connection for installing packages.
 
-Thresholds are illustrative, not official Defra rules. Confirm definitions, notes, revisions, and context before drawing conclusions.
+1. Clone the repository and open a terminal in its folder.
+2. Install Python packages: `python -m pip install -r requirements.txt`
+3. Install the R packages once: `Rscript -e "install.packages(c('shiny','bslib','DT','plotly','magrittr'), repos='https://cloud.r-project.org')"`
+4. Start the dashboard: `Rscript -e "shiny::runApp('app')"`
+
+The dashboard opens with synthetic demo data. You can explore it without downloading official records.
+
+## Build from the official files
+
+From the repository root:
+
+```bash
+python scripts/build_dataset.py
+```
+
+The script requests the 2022/23 and 2023/24 CSVs from Defra over HTTPS, standardises them, runs the DuckDB SQL, and writes dashboard-ready files into `build/`. The raw downloads go into `data/raw/`. Both folders are ignored by Git so generated or downloaded data is not uploaded with the source code.
+
+If Defra's server returns HTTP 403, download the matching annual CSVs from the [WasteDataFlow dataset](https://www.data.gov.uk/dataset/0e0c12d8-24f6-461f-b4bc-f6d6a5bf2de5/waste-data-flow), place them in `data/raw/` using the filenames documented by the script, and rerun the build. The app can still run from demo data while the source download is unavailable.
+
+## Network and hosting
+
+When run locally, your browser connects to the Shiny process on your own computer. The app reads local CSV files; it does not send them to a server. The build script makes outbound HTTPS requests to Defra only when the source files are not already present. GitHub receives code and documentation when commits are pushed; the CI workflow runs on GitHub's hosted runner.
+
+This repository does **not** currently host a public live dashboard. To make the app available on the internet, it would need a separate Shiny hosting service and a deployment setup. The demo can be viewed locally today.
+
+## Repository map
+
+- `app/app.R` — Shiny user interface and dashboard behavior
+- `scripts/build_dataset.py` — download, standardisation, and pipeline orchestration
+- `sql/assurance.sql` — transparent data quality and comparison rules
+- `data/demo/` — small synthetic examples used by the dashboard
+- `data/raw/` — downloaded source files (local only; ignored by Git)
+- `build/` — generated outputs (local only; ignored by Git)
+- `requirements.txt` — Python package list
+- `.github/workflows/project-check.yml` — automated pull-request and push checks
+- `docs/` — system architecture and Git workflow guides
+- `LICENSE` — MIT license
+
+## Review checks and limitations
+
+- Missing or non-numeric values
+- Duplicate authority-period-question-row-column reporting keys
+- Same-quarter year-on-year changes of at least 50%, relative to `max(abs(previous value), 1)`
+
+A change can reflect a real service change, reporting revision, definition change, or source issue. Read the source notes and compare like-for-like categories before drawing conclusions. This is a portfolio demonstration, not an official Defra assessment.
 
 ## Sources
 
-- Defra, [WasteDataFlow – Local Authority waste management](https://www.data.gov.uk/dataset/0e0c12d8-24f6-461f-b4bc-f6d6a5bf2de5/waste-data-flow), UK Open Government Licence.
-- Defra [annual results](https://www.gov.uk/government/statistics/local-authority-collected-waste-management-annual-results).
+- Defra, [WasteDataFlow – Local Authority waste management](https://www.data.gov.uk/dataset/0e0c12d8-24f6-461f-b4bc-f6d6a5bf2de5/waste-data-flow), under the UK Open Government Licence.
+- Defra, [Local authority collected waste management annual results](https://www.gov.uk/government/statistics/local-authority-collected-waste-management-annual-results).
 
 ## Resume summary
 
-Built a reproducible R, SQL, and Python assurance workflow for official waste data: standardised quarterly records, wrote transparent quality checks, and surfaced reviewable evidence in Shiny with clear limitations.
+Built an open-source civic data assurance workflow with Python, DuckDB SQL, and R/Shiny: standardised quarterly public records, made screening rules inspectable, and surfaced review prompts in a dashboard with clear methodological limits.
+
+## Contributing
+
+Ideas, bug reports, and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
