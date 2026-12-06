@@ -6,7 +6,7 @@ Unlike a league table, the app is designed to help an analyst decide where to lo
 
 ## R, SQL, and Python
 
-- **Python** downloads and standardises Defra's 2023/24 and 2024/25 quarterly CSVs, handles the source preamble and numeric parsing, and runs the pipeline.
+- **Python** downloads and standardises Defra's 2022/23 and 2023/24 quarterly CSVs, handles the source preamble and numeric parsing, and runs the pipeline.
 - **SQL (DuckDB)** defines record-level checks, prior-year joins, authority summaries, and review flags in one readable query file.
 - **R / Shiny** presents summaries and lets a reviewer filter and inspect flagged observations.
 
