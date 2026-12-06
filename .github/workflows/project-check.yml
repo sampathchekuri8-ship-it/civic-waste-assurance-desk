@@ -44,7 +44,9 @@ jobs:
       - name: Launch dashboard smoke check
         shell: pwsh
         run: |
-          $app = Start-Process -FilePath "Rscript" -ArgumentList @("-e", "shiny::runApp('app', host='127.0.0.1', port=3838, launch.browser=FALSE)") -PassThru -WindowStyle Hidden -RedirectStandardOutput "$env:RUNNER_TEMP\shiny.log" -RedirectStandardError "$env:RUNNER_TEMP\shiny.err"
+          $scriptPath = Join-Path $env:RUNNER_TEMP "start_shiny.R"
+          Set-Content -LiteralPath $scriptPath -Value 'shiny::runApp("app", host="127.0.0.1", port=3838, launch.browser=FALSE)' -Encoding utf8
+          $app = Start-Process -FilePath "Rscript" -ArgumentList @($scriptPath) -PassThru -WindowStyle Hidden -RedirectStandardOutput "$env:RUNNER_TEMP\shiny.log" -RedirectStandardError "$env:RUNNER_TEMP\shiny.err"
           try {
             $ready = $false
             for ($attempt = 0; $attempt -lt 30; $attempt++) {
