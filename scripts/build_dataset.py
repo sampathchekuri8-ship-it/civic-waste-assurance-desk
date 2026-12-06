@@ -55,11 +55,12 @@ def download_sources() -> list[Path]:
     paths = []
     for year, url in SOURCE_URLS.items():
         target = RAW_DIR / f"waste_collection_england_{year}.csv"
-        request = urllib.request.Request(
-            url, headers={"User-Agent": "CivicWasteAssuranceDesk/1.0"}
-        )
-        with urllib.request.urlopen(request, timeout=60) as response:
-            target.write_bytes(response.read())
+        if not target.exists() or target.stat().st_size == 0:
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "CivicWasteAssuranceDesk/1.0"}
+            )
+            with urllib.request.urlopen(request, timeout=60) as response:
+                target.write_bytes(response.read())
         paths.append(target)
     return paths
 
