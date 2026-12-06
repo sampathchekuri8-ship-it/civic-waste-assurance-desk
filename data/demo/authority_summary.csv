@@ -1,0 +1,5 @@
+authority,latest_period,observations,missing_values,missing_rate_pct,duplicate_rows,yoy_change_flags,review_flag_count
+Northshire Council,2025-01-01,2840,21,0.74,2,4,27
+Riverside Borough,2025-01-01,2716,9,0.33,0,2,11
+Moorland District,2025-01-01,2633,33,1.25,1,6,46
+Eastport Council,2025-01-01,2912,5,0.17,0,1,6
