@@ -12,7 +12,7 @@ CREATE OR REPLACE TEMP VIEW prior_year AS
 SELECT authority, question_number, row_ident, col_ident, collate_id,
        quarter_start, MAX(value) AS previous_year_value
 FROM keyed
-GROUP BY authority, question_number, row_ident, col_ident, quarter_start
+GROUP BY authority, question_number, row_ident, col_ident, collate_id, quarter_start
 HAVING COUNT(*) = 1;
 
 CREATE OR REPLACE TEMP VIEW compared AS
@@ -78,3 +78,4 @@ SELECT
       + SUM(CASE WHEN relative_change_pct >= 0.50 THEN 1 ELSE 0 END) AS review_flag_count
 FROM compared
 GROUP BY authority;
+
