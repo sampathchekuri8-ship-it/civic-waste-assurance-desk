@@ -94,7 +94,7 @@ ui <- page_navbar(
       ),
       h4("Threshold and limitations"),
       p("The year-on-year prompt starts at an absolute relative change of 50%, divided by max(abs(previous value), 1). This is an illustrative portfolio threshold, not an official Defra rule."),
-      p("The 2024/25 raw data may be revised or incomplete. Reporting categories and definitions can vary. The included demo rows are fictional."),
+      p("The 2023/24 data may be revised or incomplete. Reporting categories and definitions can vary. The included demo rows are fictional."),
       p("Source: ",
         a("Defra WasteDataFlow",
           href = "https://www.data.gov.uk/dataset/0e0c12d8-24f6-461f-b4bc-f6d6a5bf2de5/waste-data-flow",
