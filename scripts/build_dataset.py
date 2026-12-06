@@ -14,13 +14,13 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 BUILD_DIR = ROOT / "build"
 SOURCE_URLS = {
+    "2022_23": (
+        "https://s3.eu-west-1.amazonaws.com/data.defra.gov.uk/Waste/"
+        "Waste_collection_and_recycling_England_data_2022_23.csv"
+    ),
     "2023_24": (
         "https://s3.eu-west-1.amazonaws.com/data.defra.gov.uk/Waste/"
         "Waste%2BCollection%2Bdata%2BEngland%2B2023-24v2.csv"
-    ),
-    "2024_25": (
-        "https://s3.eu-west-1.amazonaws.com/data.defra.gov.uk/Waste/"
-        "Waste%2BCollection%2Bdata%2BEngland%2B2024-25.csv"
     ),
 }
 EXPECTED = {
